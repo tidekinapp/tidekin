@@ -54,6 +54,41 @@
     </defs>
   </svg>
 
+  <div id="splash" class="splash" aria-hidden="true">
+    <svg class="splash-scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="sp-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0e3236"/>
+          <stop offset=".55" stop-color="#2f6f6c"/>
+          <stop offset=".8" stop-color="#e7b77a"/>
+          <stop offset="1" stop-color="#f4d9a8"/>
+        </linearGradient>
+        <linearGradient id="sp-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3f8a86"/>
+          <stop offset="1" stop-color="#0e3236"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="800" fill="url(#sp-sky)"/>
+      <circle class="sp-sun" cx="270" cy="590" r="44" fill="#e9a948"/>
+      <path d="M0 600 C60 560 110 552 170 578 S280 560 330 572 S390 566 400 570 V640 H0Z" fill="#5e8a7c"/>
+      <path d="M0 620 C70 596 130 600 190 612 S300 590 400 606 V640 H0Z" fill="#285b5a"/>
+      <rect y="628" width="400" height="172" fill="url(#sp-sea)"/>
+      <path d="M250 640h40M236 652h68M256 664h28" stroke="#f4d9a8" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      <g class="sp-boat" fill="#0e3236">
+        <path d="M86 626h44l-6 8H92z"/>
+        <path d="M107 626V598l14 22h-14" opacity=".9"/>
+      </g>
+      <g class="sp-waves" fill="none" stroke-linecap="round">
+        <path d="M-140 700c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10" stroke="#6fb3ad" stroke-width="3" opacity=".5"/>
+        <path d="M-160 750c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10" stroke="#3f8a86" stroke-width="3" opacity=".6"/>
+      </g>
+    </svg>
+    <div class="splash-brand">
+      <img src="icons/icon.svg" alt="" width="112" height="112">
+      <span class="splash-name">TIDEKIN</span>
+    </div>
+  </div>
+
   <div id="app">
     <header class="topbar">
       <button class="icon-btn" id="back-btn" hidden data-i18n-attr="aria-label:nav.back"><svg class="icon"><use href="#i-back"/></svg></button>
