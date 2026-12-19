@@ -133,6 +133,16 @@ test('old or partial records are upgraded without losing data', async () => {
   assert.equal(tr.location, null);
 });
 
+test('feedback email link carries the message and app details', async () => {
+  const { feedbackMailto } = await import('../js/feedback.js');
+  const url = feedbackMailto({ to: 'hello@example.com', kind: 'problem', text: 'Map is slow & laggy', version: '9.9.9', lang: 'ms', userAgent: 'TestPhone' });
+  assert.ok(url.startsWith('mailto:hello@example.com?subject='));
+  const q = new URLSearchParams(url.split('?')[1]);
+  assert.equal(q.get('subject'), 'TIDEKIN Problem (v9.9.9)');
+  assert.match(q.get('body'), /^Map is slow & laggy\n/);
+  assert.match(q.get('body'), /App version: 9\.9\.9\nLanguage: ms\nDevice: TestPhone$/);
+});
+
 test('backup reminder shows only when there is something new to save', async () => {
   globalThis.self ??= globalThis;
   const { backupDue, REMIND_AFTER_DAYS, SNOOZE_DAYS } = await import('../js/backup.js');

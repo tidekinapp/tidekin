@@ -8,6 +8,7 @@ import { weatherEnabled } from '../weather.js';
 import { rerender, applyTheme } from '../app.js';
 import { APP_VERSION } from '../version.js';
 import { cutoutToolCached, CUTOUT_DOWNLOAD_MB } from '../cutout.js';
+import { FEEDBACK_KINDS, feedbackEmail, feedbackMailto } from '../feedback.js';
 import { downloadBackup } from '../backup.js';
 
 const TILE_CACHE = 'tidekin-tiles';
@@ -103,6 +104,15 @@ export default {
           <a class="btn ghost" href="#/spots">${icon('pin')} ${t('settings.manageSpots', { n: store.state.spots.length })}</a>
         </section>
 
+        ${feedbackEmail() ? html`<section class="card fields" id="feedback">
+          <h3>${icon('edit')} ${t('settings.feedback.title')}</h3>
+          <p class="muted small">${t('settings.feedback.intro')}</p>
+          ${radios('fb-kind', FEEDBACK_KINDS, 'idea', (k) => t('settings.feedback.kind.' + k))}
+          <textarea id="fb-text" rows="4" maxlength="2000" placeholder="${t('settings.feedback.placeholder')}" aria-label="${t('settings.feedback.title')}"></textarea>
+          <button class="btn primary" data-act="feedback">${t('settings.feedback.send')}</button>
+          <p class="muted small">${t('settings.feedback.privacy')}</p>
+        </section>` : ''}
+
         <section class="card danger-zone">
           <h3>${t('settings.danger')}</h3>
           <button class="btn danger" data-act="wipe">${icon('trash')} ${t('settings.wipe')}</button>
@@ -141,6 +151,14 @@ export default {
         const ok = await navigator.storage.persist().catch(() => false);
         toast(ok ? t('settings.persisted') : t('settings.persistDenied'), { ms: 5000 });
         render();
+      }
+      if (act === 'feedback') {
+        const box = root.querySelector('#fb-text');
+        const text = box.value.trim();
+        if (!text) { toast(t('settings.feedback.empty')); box.focus(); return; }
+        const kind = root.querySelector('input[name=fb-kind]:checked')?.value || 'other';
+        location.href = feedbackMailto({ to: feedbackEmail(), kind, text, version: APP_VERSION, lang: settings.get().lang, userAgent: navigator.userAgent });
+        toast(t('settings.feedback.opened'), { ms: 6000 });
       }
       if (act === 'clear-tiles') { await caches.delete(TILE_CACHE); toast(t('settings.tilesCleared')); render(); }
       if (act === 'export') {
