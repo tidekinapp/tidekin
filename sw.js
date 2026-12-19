@@ -20,6 +20,7 @@ const SHELL = [
   'icons/maskable-512.png',
   'icons/apple-touch-icon.png',
   'js/app.js',
+  'js/backup.js',
   'js/config.js',
   'js/db.js',
   'js/feedback.js',
