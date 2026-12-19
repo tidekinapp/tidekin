@@ -10,4 +10,8 @@ export const CONFIG = {
 
   // Weather fill-in uses Open-Meteo (free, no account or API key). Set to false to hide the button.
   weatherLookup: true,
+
+  // Where "Send feedback" (Settings) sends messages. The user's own email app opens with the
+  // message filled in; nothing is sent by TIDEKIN itself. Leave empty to hide the feedback card.
+  feedbackEmail: 'tidekin.feedback@gmail.com',
 };

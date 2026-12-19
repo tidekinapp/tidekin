@@ -132,3 +132,42 @@ test('old or partial records are upgraded without losing data', async () => {
   assert.equal(tr.title, '');
   assert.equal(tr.location, null);
 });
+
+test('feedback email link carries the message and app details', async () => {
+  const { feedbackMailto } = await import('../js/feedback.js');
+  const url = feedbackMailto({ to: 'hello@example.com', kind: 'problem', text: 'Map is slow & laggy', version: '9.9.9', lang: 'ms', userAgent: 'TestPhone' });
+  assert.ok(url.startsWith('mailto:hello@example.com?subject='));
+  const q = new URLSearchParams(url.split('?')[1]);
+  assert.equal(q.get('subject'), 'TIDEKIN Problem (v9.9.9)');
+  assert.match(q.get('body'), /^Map is slow & laggy\n/);
+  assert.match(q.get('body'), /App version: 9\.9\.9\nLanguage: ms\nDevice: TestPhone$/);
+});
+
+test('backup reminder shows only when there is something new to save', async () => {
+  globalThis.self ??= globalThis;
+  const { backupDue, REMIND_AFTER_DAYS, SNOOZE_DAYS } = await import('../js/backup.js');
+  const day = 86400000;
+  const now = Date.parse('2026-12-19T12:00:00Z');
+  const iso = (msAgo) => new Date(now - msAgo).toISOString();
+  const rec = (msAgo) => ({ id: String(msAgo), createdAt: iso(msAgo), updatedAt: iso(msAgo) });
+  const none = { lastBackupAt: null, backupSnoozeUntil: null };
+  // No data: nothing to back up.
+  assert.equal(backupDue({ catches: [], trips: [], spots: [] }, none, now), false);
+  // Brand new user: not yet.
+  assert.equal(backupDue({ catches: [rec(day)] }, none, now), false);
+  // Never backed up and the first catch is old enough.
+  assert.equal(backupDue({ catches: [rec(REMIND_AFTER_DAYS * day)] }, none, now), true);
+  // Trips and spots count too.
+  assert.equal(backupDue({ trips: [rec(30 * day)] }, none, now), true);
+  // Backed up recently: no.
+  assert.equal(backupDue({ catches: [rec(day)] }, { ...none, lastBackupAt: iso(2 * day) }, now), false);
+  // Old backup but nothing changed since: no.
+  assert.equal(backupDue({ catches: [rec(40 * day)] }, { ...none, lastBackupAt: iso(30 * day) }, now), false);
+  // Old backup and new data since: yes.
+  assert.equal(backupDue({ catches: [rec(40 * day), rec(day)] }, { ...none, lastBackupAt: iso(30 * day) }, now), true);
+  // "Later" hides it until the snooze ends.
+  const due = { catches: [rec(30 * day)] };
+  assert.equal(backupDue(due, { ...none, backupSnoozeUntil: new Date(now + day).toISOString() }, now), false);
+  assert.equal(backupDue(due, { ...none, backupSnoozeUntil: iso(1) }, now), true);
+  assert.ok(SNOOZE_DAYS > 0);
+});

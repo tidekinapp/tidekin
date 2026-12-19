@@ -1,5 +1,5 @@
 import { t, setLang, LANG_NAMES } from '../i18n.js';
-import { html, raw, icon, toast, confirmDialog } from '../ui.js';
+import { html, raw, icon, toast, confirmDialog, fmtDate } from '../ui.js';
 import * as settings from '../settings.js';
 import * as store from '../store.js';
 import { installState, promptInstall, onInstallChange, swActive } from '../pwa.js';
@@ -8,6 +8,8 @@ import { weatherEnabled } from '../weather.js';
 import { rerender, applyTheme } from '../app.js';
 import { APP_VERSION } from '../version.js';
 import { cutoutToolCached, CUTOUT_DOWNLOAD_MB } from '../cutout.js';
+import { FEEDBACK_KINDS, feedbackEmail, feedbackMailto } from '../feedback.js';
+import { downloadBackup } from '../backup.js';
 
 const TILE_CACHE = 'tidekin-tiles';
 
@@ -30,6 +32,7 @@ export default {
   async render(root) {
     async function render() {
       const s = settings.get();
+      const lastBackup = Number.isFinite(Date.parse(s.lastBackupAt || '')) ? store.localDateTime(new Date(s.lastBackupAt)) : null;
       const inst = installState();
       const sw = await swActive();
       let tiles = null;
@@ -81,6 +84,7 @@ export default {
             <button class="btn" data-act="export">${icon('download')} ${t('settings.export')}</button>
             <label class="btn ghost">${icon('upload')} ${t('settings.import')}<input type="file" accept="application/json,.json" data-act="import" hidden></label>
           </div>
+          <p class="small">${lastBackup ? t('settings.lastBackup', { date: fmtDate(lastBackup) }) : t('settings.lastBackupNever')}</p>
           <p class="muted small">${t('settings.backupHint')}</p>
         </section>
 
@@ -99,6 +103,15 @@ export default {
           <h3>${t('spots.title')}</h3>
           <a class="btn ghost" href="#/spots">${icon('pin')} ${t('settings.manageSpots', { n: store.state.spots.length })}</a>
         </section>
+
+        ${feedbackEmail() ? html`<section class="card fields" id="feedback">
+          <h3>${icon('edit')} ${t('settings.feedback.title')}</h3>
+          <p class="muted small">${t('settings.feedback.intro')}</p>
+          ${radios('fb-kind', FEEDBACK_KINDS, 'idea', (k) => t('settings.feedback.kind.' + k))}
+          <textarea id="fb-text" rows="4" maxlength="2000" placeholder="${t('settings.feedback.placeholder')}" aria-label="${t('settings.feedback.title')}"></textarea>
+          <button class="btn primary" data-act="feedback">${t('settings.feedback.send')}</button>
+          <p class="muted small">${t('settings.feedback.privacy')}</p>
+        </section>` : ''}
 
         <section class="card danger-zone">
           <h3>${t('settings.danger')}</h3>
@@ -139,21 +152,22 @@ export default {
         toast(ok ? t('settings.persisted') : t('settings.persistDenied'), { ms: 5000 });
         render();
       }
+      if (act === 'feedback') {
+        const box = root.querySelector('#fb-text');
+        const text = box.value.trim();
+        if (!text) { toast(t('settings.feedback.empty')); box.focus(); return; }
+        const kind = root.querySelector('input[name=fb-kind]:checked')?.value || 'other';
+        location.href = feedbackMailto({ to: feedbackEmail(), kind, text, version: APP_VERSION, lang: settings.get().lang, userAgent: navigator.userAgent });
+        toast(t('settings.feedback.opened'), { ms: 6000 });
+      }
       if (act === 'clear-tiles') { await caches.delete(TILE_CACHE); toast(t('settings.tilesCleared')); render(); }
       if (act === 'export') {
         const btn = e.target.closest('button');
         btn.disabled = true;
         try {
-          const data = await store.exportBackup(settings.get());
-          const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `tidekin-backup-${new Date().toISOString().slice(0, 10)}.json`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          await downloadBackup();
           toast(t('settings.exported'));
+          render();
         } catch (err) {
           console.error(err);
           toast(t('err.saveFailed'));
