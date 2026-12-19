@@ -13,5 +13,5 @@ export const CONFIG = {
 
   // Where "Send feedback" (Settings) sends messages. The user's own email app opens with the
   // message filled in; nothing is sent by TIDEKIN itself. Leave empty to hide the feedback card.
-  feedbackEmail: '',
+  feedbackEmail: 'tidekin.feedback@gmail.com',
 };
