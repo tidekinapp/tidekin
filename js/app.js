@@ -140,6 +140,20 @@ function setOnline() {
   document.body.classList.toggle('is-offline', !navigator.onLine);
 }
 
+// Splash: logo + scenery stay up for a short moment, then fade into the app. Tap skips it.
+const SPLASH_MIN_MS = 1600;
+function hideSplash() {
+  const el = document.getElementById('splash');
+  if (!el || el.classList.contains('done')) return;
+  el.classList.add('done');
+  el.addEventListener('animationend', () => el.remove(), { once: true });
+  setTimeout(() => el.remove(), 800);
+}
+function scheduleSplashHide() {
+  setTimeout(hideSplash, Math.max(0, SPLASH_MIN_MS - performance.now()));
+}
+document.getElementById('splash')?.addEventListener('click', hideSplash);
+
 async function boot() {
   settings.load();
   setLang(settings.get().lang);
@@ -157,6 +171,7 @@ async function boot() {
     await store.load();
   } catch (err) {
     console.error(err);
+    hideSplash();
     viewEl.innerHTML = html`<div class="empty">${icon('info', 'empty-icon')}<h3>${t('error.storageTitle')}</h3><p>${t('error.storageBody')}</p><button class="btn primary" onclick="location.reload()">${t('common.retry')}</button></div>`.s;
     return;
   }
@@ -171,6 +186,7 @@ async function boot() {
 
   window.addEventListener('hashchange', route);
   route();
+  scheduleSplashHide();
 
   registerSW((apply) => {
     toast(t('status.updateReady'), { action: t('status.reload'), onAction: apply, ms: 0 });

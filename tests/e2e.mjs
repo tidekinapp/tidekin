@@ -35,6 +35,9 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/tile\.openstreetmap|ERR_FAILED|Failed to load resource|^INFO:|^[IW]\d{4} /.test(m.text())) errors.push(m.text()); });
 
 await page.goto(BASE);
+ok(await page.isVisible('#splash .splash-name'), 'splash shows logo on open');
+await page.waitForSelector('#splash', { state: 'detached', timeout: 5000 });
+ok(true, 'splash fades into the app');
 await page.waitForSelector('.quick');
 ok(await page.isVisible('text=Welcome to TIDEKIN'), 'home shows welcome');
 await shot(page, '01-home-empty');
