@@ -473,4 +473,9 @@ export default {
   "settings.feedback.privacy": "Ini membuka aplikasi e-mel anda bersama mesej anda. Versi aplikasi, bahasa dan jenis peranti ditambah supaya kami boleh membantu. Tangkapan dan gambar anda tidak disertakan.",
   "settings.feedback.empty": "Tulis maklum balas anda dahulu.",
   "settings.feedback.opened": "Aplikasi e-mel anda sepatutnya dibuka. Tekan Hantar di sana untuk selesai.",
+  "settings.feedback.sending": "Menghantar…",
+  "settings.feedback.sent": "Terima kasih! Maklum balas anda telah dihantar.",
+  "settings.feedback.offline": "Anda di luar talian. Sambung ke internet dan cuba lagi.",
+  "settings.feedback.failed": "Maklum balas tidak dapat dihantar. Sila cuba lagi nanti.",
+  "settings.feedback.privacyDirect": "Mesej anda dihantar melalui Web3Forms, perkhidmatan borang-ke-e-mel, kepada pasukan TIDEKIN. Versi aplikasi, bahasa dan jenis peranti anda ditambah supaya kami boleh membantu. Tangkapan dan foto anda tidak disertakan.",
 };

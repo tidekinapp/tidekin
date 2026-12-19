@@ -171,3 +171,22 @@ test('backup reminder shows only when there is something new to save', async () 
   assert.equal(backupDue(due, { ...none, backupSnoozeUntil: iso(1) }, now), true);
   assert.ok(SNOOZE_DAYS > 0);
 });
+
+test('feedback can be sent straight from the app', async () => {
+  const { sendFeedback, FEEDBACK_ENDPOINT } = await import('../js/feedback.js');
+  let call;
+  const ok = async (url, opts) => { call = { url, opts }; return { ok: true, json: async () => ({ success: true }) }; };
+  const fields = { key: 'KEY', kind: 'idea', text: ' Add tides ', version: '9.9.9', lang: 'en', userAgent: 'TestPhone' };
+  assert.equal(await sendFeedback(fields, { fetchImpl: ok, online: true }), 'sent');
+  assert.equal(call.url, FEEDBACK_ENDPOINT);
+  const body = JSON.parse(call.opts.body);
+  assert.equal(body.access_key, 'KEY');
+  assert.equal(body.subject, 'TIDEKIN Idea (v9.9.9)');
+  assert.equal(body.message, 'Add tides');
+  assert.equal(body.device, 'TestPhone');
+  assert.equal(await sendFeedback(fields, { fetchImpl: ok, online: false }), 'offline');
+  const bad = async () => ({ ok: false, json: async () => ({ success: false }) });
+  assert.equal(await sendFeedback(fields, { fetchImpl: bad, online: true }), 'failed');
+  const down = async () => { throw new TypeError('network'); };
+  assert.equal(await sendFeedback(fields, { fetchImpl: down, online: true }), 'failed');
+});

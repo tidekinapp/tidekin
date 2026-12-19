@@ -473,4 +473,9 @@ export default {
   "settings.feedback.privacy": "这会用您的邮件应用打开您的留言。会附上应用版本、语言和设备类型，方便我们帮助您。不会包含您的渔获和照片。",
   "settings.feedback.empty": "请先填写反馈内容。",
   "settings.feedback.opened": "您的邮件应用应该已打开。请在那里点“发送”完成。",
+  "settings.feedback.sending": "正在发送…",
+  "settings.feedback.sent": "谢谢！您的反馈已发送。",
+  "settings.feedback.offline": "您目前离线。请连接网络后重试。",
+  "settings.feedback.failed": "反馈发送失败，请稍后再试。",
+  "settings.feedback.privacyDirect": "您的留言会通过表单转邮件服务 Web3Forms 发送给 TIDEKIN 团队。我们会附上应用版本、语言和设备类型以便提供帮助。不会包含您的渔获和照片。",
 };

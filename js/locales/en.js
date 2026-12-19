@@ -478,4 +478,9 @@ export default {
   "settings.feedback.privacy": "This opens your email app with your message. Your app version, language and device type are added so we can help. Your catches and photos are not included.",
   "settings.feedback.empty": "Write your feedback first.",
   "settings.feedback.opened": "Your email app should open. Press Send there to finish.",
+  "settings.feedback.sending": "Sending…",
+  "settings.feedback.sent": "Thank you! Your feedback was sent.",
+  "settings.feedback.offline": "You’re offline. Connect to the internet and try again.",
+  "settings.feedback.failed": "Couldn’t send your feedback. Please try again later.",
+  "settings.feedback.privacyDirect": "Your message is sent through Web3Forms, a form-to-email service, to the TIDEKIN team. Your app version, language and device type are added so we can help. Your catches and photos are not included.",
 };
