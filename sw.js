@@ -1,6 +1,6 @@
 // TIDEKIN service worker: offline app shell + cache of viewed map tiles.
 // Bump VERSION (and js/version.js) on every release so clients pick up new files.
-const VERSION = '1.2.0';
+const VERSION = '1.4.0';
 const SHELL_CACHE = 'tidekin-shell-' + VERSION;
 const TILE_CACHE = 'tidekin-tiles';
 // The fish cut-out tool (~17 MB) is not precached: it's stored here the first time it's used.
@@ -22,6 +22,7 @@ const SHELL = [
   'js/app.js',
   'js/config.js',
   'js/db.js',
+  'js/feedback.js',
   'js/geo.js',
   'js/i18n.js',
   'js/identify.js',
